@@ -1,0 +1,30 @@
+settings:
+  # Po ilu sekundach od wystawienia przedmiot pojawia się na rynku
+  listing-delay-seconds: 10
+  # Jak długo oferta jest aktywna (godziny) - liczone od pojawienia się na rynku
+  listing-duration-hours: 24
+  # Domyślny limit ofert na gracza (rynek.limit.<liczba> daje więcej)
+  default-max-listings: 10
+  min-price: 1
+  max-price: 1000000000000
+  # Podatek od sprzedaży w % (0 = brak)
+  sale-tax-percent: 0
+  # Limit wyników wyszukiwania
+  search-limit: 300
+  search-timeout-seconds: 30
+  currency-symbol: "$"
+  block-creative: true
+  # Ogłoszenie na czacie, gdy oferta pojawi się na rynku
+  broadcast-listing: true
+
+blacklist:
+  materials: [BEDROCK, BARRIER, COMMAND_BLOCK, CHAIN_COMMAND_BLOCK, REPEATING_COMMAND_BLOCK, STRUCTURE_BLOCK, JIGSAW, DEBUG_STICK, SPAWNER]
+  # Fragmenty nazw/lore zabronionych przedmiotów (małymi literami)
+  name-keywords: []
+
+# Słowa kluczowe do kategorii opartych o nazwę/lore przedmiotu (małymi literami)
+keywords:
+  klucze: [klucz]
+  vouchery: [voucher]
+  eventowki: [event]
+  odlamki: [odłamek, odłamki, odłamków]

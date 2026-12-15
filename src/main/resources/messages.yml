@@ -1,0 +1,50 @@
+# Tagi: <sc>tekst</sc> = małe kapitaliki, <g:#od:#do>tekst</g> = gradient, <g:#od:#do:b> = gradient pogrubiony, &#RRGGBB = kolor hex
+no-permission: "&c<sc>nie masz uprawnień do tej komendy</sc>"
+players-only: "&cTa komenda jest tylko dla graczy."
+usage: "&8» &e/ah &8- &7otwórz rynek\n&8» &e/ah sell <cena> &8- &7wystaw przedmiot z ręki\n&8» &e/ah oferty &8- &7twoje oferty"
+usage-sell: "&c<sc>użycie:</sc> &e/ah sell <cena> &7(np. &f48k&7, &f1.2m&7, &f250000&7)"
+no-item: "&c<sc>musisz trzymać przedmiot w ręce</sc>"
+invalid-price: "&c<sc>podaj poprawną cenę</sc> &7(np. &f48k&7, &f1.2m&7, &f250000&7)"
+price-range: "&c<sc>cena musi być w przedziale</sc> &f{min} &c- &f{max}"
+limit-reached: "&c<sc>osiągnąłeś limit ofert</sc> &7({limit})"
+blacklisted: "&c<sc>tego przedmiotu nie można wystawić na rynku</sc>"
+creative-blocked: "&c<sc>nie możesz wystawiać przedmiotów w trybie kreatywnym</sc>"
+listed: "&2<sc>wystawiono</sc> &f{amount}x {name} &2<sc>za</sc> &a{price}"
+# Puste = wyłączone
+listed-delay: "&7<sc>przedmiot pojawi się na rynku za</sc> &f{seconds}s"
+broadcast: "&8» &7Gracz &e{player} &7wystawił &f{amount}x {name} &7na rynku za &a{price_raw}&7."
+sold: "&a<sc>twój przedmiot</sc> &f{name} &a<sc>został sprzedany za</sc> &2{price}"
+expired: "&c<sc>twoja oferta wygasła</sc> &8(&f{amount}x {name}&8) &7<sc>odbierz przedmiot:</sc> &e/ah oferty"
+offers-waiting: "&e<sc>masz</sc> &f{count} <sc>wygasłych ofert do odebrania</sc> &7- &e/ah oferty"
+search-prompt: "&e<sc>wpisz na czacie nazwę przedmiotu</sc> &7(lub &fanuluj&7)"
+search-cancelled: "&c<sc>anulowano wyszukiwanie</sc>"
+search-timeout: "&c<sc>czas na wyszukiwanie minął</sc>"
+reloaded: "&a<sc>przeładowano konfigurację</sc>"
+economy-missing: "&cBrak pluginu ekonomii (Vault)!"
+
+# Wiadomości na środku ekranu
+titles:
+  bought:
+    title: "&a&l<sc>kupiono!</sc>"
+    subtitle: "&f{amount}x {name} &7<sc>za</sc> &a{price}"
+  no-money:
+    title: "&c&l<sc>brak środków!</sc>"
+    subtitle: "&7<sc>potrzebujesz</sc> &f{price_raw}"
+  full-inventory:
+    title: "&c&l<sc>pełny ekwipunek!</sc>"
+    subtitle: "&7<sc>zrób miejsce i spróbuj ponownie</sc>"
+  unavailable:
+    title: "&c&l<sc>oferta niedostępna</sc>"
+    subtitle: "&7<sc>ktoś był szybszy lub oferta wygasła</sc>"
+  own-offer:
+    title: "&e&l<sc>to twoja oferta</sc>"
+    subtitle: "&7<sc>zarządzaj nią w zakładce</sc> &fTwoje oferty"
+  withdrawn:
+    title: "&a&l<sc>wycofano ofertę</sc>"
+    subtitle: "&7<sc>przedmiot wrócił do ekwipunku</sc>"
+  claimed:
+    title: "&a&l<sc>odebrano przedmiot</sc>"
+    subtitle: "&f{amount}x {name}"
+  error:
+    title: "&c&l<sc>błąd</sc>"
+    subtitle: "&7<sc>spróbuj ponownie później</sc>"

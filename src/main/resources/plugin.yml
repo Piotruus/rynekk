@@ -1,0 +1,18 @@
+name: Rynek
+version: '${project.version}'
+main: pl.rynek.RynekPlugin
+api-version: '1.16'
+depend: [Vault]
+description: Rynek graczy (/ah, /rynek) z GUI, kategoriami, filtrami i wyszukiwarką.
+commands:
+  ah:
+    description: Otwiera rynek
+    aliases: [rynek, market]
+    usage: /<command> [sell|sprzedaj <cena>] [open] [oferty]
+permissions:
+  rynek.use:
+    description: Korzystanie z rynku
+    default: true
+  rynek.admin:
+    description: Administracja rynkiem (/ah reload)
+    default: op
