@@ -19,3 +19,10 @@ Wersję API zmienisz w `pom.xml` (`paper-api`).
 ## Pliki
 `config.yml` (ustawienia, blacklista, słowa kluczowe kategorii), `messages.yml` (wszystkie teksty;
 tagi `<sc>małe kapitaliki</sc>`, `<g:#od:#do>gradient</g>`, `&#RRGGBB`).
+
+## GUI z grafiką (resource pack)
+1. W `config.yml` ustaw `gui.style: resourcepack`.
+2. Wrzuć `Rynek-ResourcePack.zip` na hosting (np. GitHub Releases) i wpisz link w `gui.resource-pack.url`
+   oraz `send-on-join: true` (albo ustaw paczkę w `server.properties`).
+3. Grafiki generuje `tools/generate_pack.py` (pip install pillow) – można je zmieniać i generować od nowa.
+Oferty/Potwierdzenie zakupu zostają w zwykłym wyglądzie.

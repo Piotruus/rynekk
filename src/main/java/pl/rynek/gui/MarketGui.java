@@ -13,6 +13,7 @@ import pl.rynek.market.Session;
 import pl.rynek.market.Sort;
 import pl.rynek.util.ItemUtil;
 import pl.rynek.util.TimeUtil;
+import pl.rynek.util.Text;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -39,6 +40,10 @@ public final class MarketGui {
     }
 
     public void open(Player p, Session s) {
+        if (plugin.rpMode()) {
+            openRp(p, s);
+            return;
+        }
         List<Listing> visible = plugin.market().visible();
         List<Listing> list = plugin.market().filter(visible, s);
         int pages = Math.max(1, (list.size() + PER_PAGE - 1) / PER_PAGE);
@@ -78,6 +83,105 @@ public final class MarketGui {
             h.slots.put(ITEM_SLOTS[i], l.id);
         }
         p.openInventory(inv);
+    }
+
+    // ================================================================ układ z paczką zasobów
+
+    /** Znaki z paczki: E000 tło, E001 banner, E010-E019 cyfry, E01A ukośnik, F001-F003 przesunięcia. */
+    private String rpTitle(int page, int pages) {
+        StringBuilder sb = new StringBuilder("\u00A7f\uF001\uE000\uF002\uE001\uF003");
+        for (char ch : (page + "/" + pages).toCharArray()) {
+            sb.append(ch == '/' ? '\uE01A' : (char) ('\uE010' + (ch - '0')));
+        }
+        return sb.toString();
+    }
+
+    private void openRp(Player p, Session s) {
+        List<Listing> visible = plugin.market().visible();
+        List<Listing> list = plugin.market().filter(visible, s);
+        int pages = Math.max(1, (list.size() + PER_PAGE - 1) / PER_PAGE);
+        s.page = Math.max(1, Math.min(s.page, pages));
+
+        MarketHolder h = new MarketHolder(MarketHolder.Type.MARKET, s);
+        h.rp = true;
+        Inventory inv = Bukkit.createInventory(h, 54, rpTitle(s.page, pages));
+        h.setInventory(inv);
+
+        // oferty: kolumny 0-6, rzędy 0-3 (sloty 0-6, 9-15, 18-24, 27-33)
+        int from = (s.page - 1) * PER_PAGE;
+        for (int i = 0; i < PER_PAGE; i++) {
+            int idx = from + i;
+            if (idx >= list.size()) break;
+            Listing l = list.get(idx);
+            int slot = (i / 7) * 9 + (i % 7);
+            inv.setItem(slot, listingItem(l, p));
+            h.slots.put(slot, l.id);
+        }
+
+        // przyciski po prawej (ikona w kolumnie 7, etykieta w teksturze, klik działa też w kolumnie 8)
+        String saldo = plugin.economy() == null ? "?" : plugin.market().money(plugin.economy().getBalance(p));
+        inv.setItem(7, ItemUtil.named(Material.CHEST, "<g:#ff3b3b:#ff6a6a:b>TWOJE OFERTY</g>", List.of(
+                "&8» &fSaldo: &a" + saldo,
+                "&8» &aKliknij, aby przejść!")));
+        inv.setItem(16, sortItem(s, Material.COMPARATOR));
+        inv.setItem(25, filterItem(s));
+        inv.setItem(34, searchItem(s));
+
+        // kategorie: 45 wszystko, 46-48 pozostałe
+        inv.setItem(45, rpCat(plugin.categories().all(), plugin.categories().all().title, Material.NETHER_STAR,
+                visible.size(), s.category.all, List.of()));
+        List<Category> others = plugin.categories().others();
+        for (int i = 0; i < others.size(); i++) {
+            Category c = others.get(i);
+            long count = visible.stream().filter(l -> c.filters.get(0).test().test(l.item)).count();
+            inv.setItem(46 + i, rpCat(c, c.title, c.icon, count, s.category == c, c.filters.stream().map(f -> f.name()).toList()));
+        }
+
+        inv.setItem(49, ItemUtil.named(Material.SUNFLOWER, "<g:#37e8d0:#1fb5a3:b>ODŚWIEŻ</g>",
+                List.of("&8» &fKliknij, aby odświeżyć oferty", "&8» &fz aktualnie ustawionym filtrem.")));
+        inv.setItem(50, ItemUtil.named(Material.BARRIER, "&cWyjście", List.of("&8» &fKliknij, aby zamknąć rynek.")));
+        inv.setItem(52, rpArrow(true, s.page, pages));
+        inv.setItem(53, rpArrow(false, s.page, pages));
+        p.openInventory(inv);
+    }
+
+    private ItemStack rpCat(Category c, String title, Material icon, long count, boolean active, List<String> filters) {
+        List<String> lore = new ArrayList<>();
+        lore.add("&8» &fProduktów w tej kategorii: &f" + count);
+        if (!filters.isEmpty()) {
+            lore.add("");
+            lore.add("&8» " + c.accent + "Filtry (przycisk Filtrowanie):");
+            for (String f : filters) lore.add("&8» &f" + f);
+        }
+        lore.add("");
+        lore.add(active ? "&8» &eAktualnie wybrana" : "&8» &aKliknij, aby wybrać kategorię!");
+        return ItemUtil.named(icon, title, lore);
+    }
+
+    private ItemStack filterItem(Session s) {
+        List<String> lore = new ArrayList<>();
+        if (s.category.all) {
+            lore.add("&8» &fWybierz kategorię na dole,");
+            lore.add("&8» &faby móc filtrować przedmioty.");
+        } else {
+            lore.add("&8» &fKategoria: &e" + Text.strip(Text.color(s.category.title)));
+            lore.add("");
+            for (int i = 0; i < s.category.filters.size(); i++)
+                lore.add("&8» " + (i == s.filter ? "&e" : "&f") + s.category.filters.get(i).name());
+            lore.add("");
+            lore.add("&8» &aLEWY &7- następny filtr");
+            lore.add("&8» &aPRAWY &7- poprzedni filtr");
+        }
+        return ItemUtil.named(Material.HOPPER, "<g:#ffffff:#b8c0c8:b>FILTROWANIE</g>", lore);
+    }
+
+    private ItemStack rpArrow(boolean prev, int page, int pages) {
+        boolean can = prev ? page > 1 : page < pages;
+        List<String> lore = new ArrayList<>();
+        lore.add("&8» &fAktualna strona: &f" + page + "/" + pages);
+        if (can) lore.add("&8» &aKliknij, aby przejść w " + (prev ? "lewo" : "prawo") + "!");
+        else lore.add("&8» &cTo jest " + (prev ? "pierwsza" : "ostatnia") + " strona.");
+        return ItemUtil.named(Material.ARROW, (can ? "&a" : "&c") + (prev ? "« Poprzednia strona" : "Następna strona »"), lore);
     }
 
     private ItemStack allItem(int count) {
@@ -131,12 +235,16 @@ public final class MarketGui {
     }
 
     private ItemStack sortItem(Session s) {
+        return sortItem(s, Material.HOPPER);
+    }
+
+    private ItemStack sortItem(Session s, Material icon) {
         List<String> lore = new ArrayList<>();
         lore.add("&8» &fWyświetlaj według:");
         for (Sort so : Sort.values()) lore.add("&8» " + (so == s.sort ? "&e" : "&f") + so.label);
         lore.add("");
         lore.add("&8» &aKliknij PRAWYM, aby przełączyć!");
-        return ItemUtil.named(Material.HOPPER, "<g:#ffffff:#b8c0c8:b>SORTOWANIE</g>", lore);
+        return ItemUtil.named(icon, "<g:#ffffff:#b8c0c8:b>SORTOWANIE</g>", lore);
     }
 
     private ItemStack listingItem(Listing l, Player viewer) {

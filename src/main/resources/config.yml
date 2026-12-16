@@ -28,3 +28,13 @@ keywords:
   vouchery: [voucher]
   eventowki: [event]
   odlamki: [odłamek, odłamki, odłamków]
+
+gui:
+  # classic = zwykłe GUI (bez paczki) | resourcepack = ładne GUI z grafiką (wymaga paczki Rynek-ResourcePack.zip)
+  style: classic
+  resource-pack:
+    # Wysyłaj paczkę graczom przy wejściu (url = bezpośredni link do pliku .zip)
+    send-on-join: false
+    url: ""
+    # sha1 pliku zip (opcjonalnie, pomaga w cache u klienta)
+    sha1: ""

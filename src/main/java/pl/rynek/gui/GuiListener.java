@@ -59,7 +59,19 @@ public final class GuiListener implements Listener {
     public void onJoin(PlayerJoinEvent e) {
         Player p = e.getPlayer();
         Bukkit.getScheduler().runTaskLater(plugin, () -> {
-            if (p.isOnline()) plugin.market().deliverPending(p);
+            if (!p.isOnline()) return;
+            plugin.market().deliverPending(p);
+            String url = plugin.getConfig().getString("gui.resource-pack.url", "");
+            if (plugin.getConfig().getBoolean("gui.resource-pack.send-on-join", false) && !url.isBlank()) {
+                String sha = plugin.getConfig().getString("gui.resource-pack.sha1", "").trim();
+                if (sha.length() == 40) {
+                    byte[] hash = new byte[20];
+                    for (int i = 0; i < 20; i++) hash[i] = (byte) Integer.parseInt(sha.substring(i * 2, i * 2 + 2), 16);
+                    p.setResourcePack(url, hash);
+                } else {
+                    p.setResourcePack(url);
+                }
+            }
         }, 40L);
     }
 
@@ -71,6 +83,10 @@ public final class GuiListener implements Listener {
     // ------------------------------------------------------------------ rynek
 
     private void market(Player p, MarketHolder h, int slot, ClickType ct) {
+        if (h.rp) {
+            marketRp(p, h, slot, ct);
+            return;
+        }
         Session s = h.session;
         switch (slot) {
             case 0 -> {
@@ -148,6 +164,90 @@ public final class GuiListener implements Listener {
                 }
                 click(p);
                 run(() -> plugin.confirmGui().open(p, s, l));
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------ rynek (układ z paczką)
+
+    private void marketRp(Player p, MarketHolder h, int slot, ClickType ct) {
+        Session s = h.session;
+        int row = slot / 9, col = slot % 9;
+
+        if (row < 4 && col <= 6) {                       // oferty
+            UUID id = h.slots.get(slot);
+            if (id == null) return;
+            Listing l = plugin.market().get(id);
+            if (l == null || !l.isVisible(System.currentTimeMillis())) {
+                plugin.messages().title(p, "unavailable");
+                run(() -> plugin.marketGui().open(p, s));
+                return;
+            }
+            if (l.seller.equals(p.getUniqueId())) {
+                plugin.messages().title(p, "own-offer");
+                return;
+            }
+            click(p);
+            run(() -> plugin.confirmGui().open(p, s, l));
+            return;
+        }
+        if (row < 4) {                                    // przyciski po prawej (kolumny 7 i 8)
+            click(p);
+            switch (row) {
+                case 0 -> run(() -> plugin.offersGui().open(p));
+                case 1 -> {
+                    s.sort = ct.isRightClick() ? s.sort.prev() : s.sort.next();
+                    s.page = 1;
+                    run(() -> plugin.marketGui().open(p, s));
+                }
+                case 2 -> {
+                    if (!s.category.all) {
+                        int n = s.category.filters.size();
+                        s.filter = (s.filter + (ct.isRightClick() ? -1 : 1) + n) % n;
+                        s.page = 1;
+                        run(() -> plugin.marketGui().open(p, s));
+                    }
+                }
+                default -> {
+                    if (ct.isRightClick() && s.search != null) {
+                        s.search = null;
+                        s.page = 1;
+                        run(() -> plugin.marketGui().open(p, s));
+                    } else {
+                        run(() -> plugin.searchListener().begin(p, s));
+                    }
+                }
+            }
+            return;
+        }
+        if (row == 5) {
+            if (slot >= 45 && slot <= 48) {               // kategorie
+                if (slot == 45) {
+                    s.category = plugin.categories().all();
+                } else {
+                    int idx = slot - 46;
+                    if (idx >= plugin.categories().others().size()) return;
+                    s.category = plugin.categories().others().get(idx);
+                }
+                s.filter = 0;
+                s.page = 1;
+                click(p);
+                run(() -> plugin.marketGui().open(p, s));
+            } else if (slot == 49) {
+                click(p);
+                run(() -> plugin.marketGui().open(p, s));
+            } else if (slot == 50) {
+                run(p::closeInventory);
+            } else if (slot == 52) {
+                if (s.page > 1) {
+                    s.page--;
+                    click(p);
+                    run(() -> plugin.marketGui().open(p, s));
+                }
+            } else if (slot == 53) {
+                s.page++;
+                click(p);
+                run(() -> plugin.marketGui().open(p, s));
             }
         }
     }

@@ -70,6 +70,10 @@ public final class RynekPlugin extends JavaPlugin {
         categories = new Categories(this);
     }
 
+    public boolean rpMode() {
+        return getConfig().getString("gui.style", "classic").equalsIgnoreCase("resourcepack");
+    }
+
     public Economy economy() {
         if (economy == null) {
             RegisteredServiceProvider<Economy> rsp = getServer().getServicesManager().getRegistration(Economy.class);

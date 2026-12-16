@@ -16,6 +16,8 @@ public final class MarketHolder implements InventoryHolder {
     /** slot -> id oferty */
     public final Map<Integer, UUID> slots = new HashMap<>();
     public UUID target;
+    /** true = układ z paczką zasobów */
+    public boolean rp;
     private Inventory inventory;
 
     public MarketHolder(Type type, Session session) {
