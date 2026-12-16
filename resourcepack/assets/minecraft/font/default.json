@@ -1,0 +1,39 @@
+{
+  "providers": [
+    {
+      "type": "space",
+      "advances": {
+        "\uf001": -8,
+        "\uf002": -254,
+        "\uf003": -37
+      }
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:font/rynek_gui.png",
+      "ascent": 13,
+      "height": 256,
+      "chars": [
+        "\ue000"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:font/rynek_banner.png",
+      "ascent": 45,
+      "height": 64,
+      "chars": [
+        "\ue001"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:font/rynek_digits.png",
+      "ascent": -82,
+      "height": 7,
+      "chars": [
+        "\ue010\ue011\ue012\ue013\ue014\ue015\ue016\ue017\ue018\ue019\ue01a"
+      ]
+    }
+  ]
+}
